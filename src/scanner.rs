@@ -17,7 +17,15 @@ where
         None => return vec![],
     };
     scan_indented(&mut tokens, module, &mut new_tokens, start_loc);
-    assert_eq!(tokens.next(), None, "module = {module}");
+    if let Some((l, t, _)) = tokens.next() {
+        panic!(
+            "{}:{}:{}: unexpected token '{}'",
+            module,
+            l.line + 1,
+            l.col + 1,
+            t.text
+        );
+    }
     new_tokens
 }
 
@@ -370,6 +378,27 @@ mod tests {
             .into_iter()
             .map(|(_, t, _)| t.kind)
             .collect()
+    }
+
+    #[test]
+    #[should_panic(expected = "test:2:6: unexpected token ','")]
+    fn unexpected_comma_in_indented_block() {
+        scan_wo_locs(indoc! {"
+            type Foo:
+                A,
+                B
+
+            main(): ()
+        "});
+    }
+
+    #[test]
+    #[should_panic(expected = "test:2:6: unexpected token ')'")]
+    fn unexpected_closing_paren() {
+        scan_wo_locs(indoc! {"
+            main():
+                f)
+        "});
     }
 
     #[test]

@@ -31,7 +31,13 @@ scan(tokens: Vec[Token]) Vec[Token] / [ScannerError, ..exn]:
     sanityCheckTokens(newTokens)
 
     if tokenIter.next() is Option.Some(tNext):
-        panic("Scanner did not consume all of the tokens, stopped at `tNext`")
+        throw(
+            ~ScannerError(
+                line = tNext.line,
+                col = tNext.col,
+                msg = "unexpected token '`tNext.text`'",
+            ),
+        )
 
     newTokens
 
